@@ -1,0 +1,22 @@
+import express from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { env } from './config/env.js';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { api } from './routes/api.js';
+import { notFound, errorHandler } from './middleware/errors.js';
+export const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', env.trustProxy);
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' });
+  const { origin } = req.headers;
+  if (env.corsOrigins.includes(origin)) res.set('Access-Control-Allow-Origin', origin);
+  next();
+});
+app.use('/api', rateLimit({ windowMs: 60000, limit: 60, message: { error: 'Too many requests' } }));
+app.use('/api', api);
+app.use('/api', notFound);
+const dist = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
+if (existsSync(dist)) app.use(express.static(dist));
+app.use(notFound, errorHandler);

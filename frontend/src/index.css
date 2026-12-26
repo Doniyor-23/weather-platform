@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-forest font-sans font-light text-cream antialiased; }
+h1, h2, h3 { @apply font-serif font-light; }
+section { scroll-margin-top: 1rem; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Subtle entrance & stagger */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rise { animation: rise 0.65s var(--ease-editorial) both; }
+.rise-item {
+  opacity: 0;
+  animation: rise 0.65s var(--ease-editorial) forwards;
+  animation-delay: var(--d, 0ms);
+}
+.dropdown-enter { animation: dropdownIn 0.22s var(--ease-editorial) both; }
+
+/* Scroll-triggered section reveal */
+.reveal .reveal-heading,
+.reveal .reveal-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.65s var(--ease-editorial),
+    transform 0.65s var(--ease-editorial),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible .reveal-heading,
+.reveal.is-visible .reveal-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal.is-visible .reveal-item:hover {
+  transition-delay: 0ms;
+}
+
+/* Smooth hover lift for hourly cards */
+.reveal.is-visible .hourly-card:hover {
+  transform: translateY(-6px);
+}
+
+/* AQI bar & marker */
+.reveal .aqi-track {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease-editorial) 0.15s;
+}
+.reveal.is-visible .aqi-track { transform: scaleX(1); }
+.reveal .aqi-marker {
+  opacity: 0;
+  transform: translateX(-50%) scaleY(0.4);
+  transition:
+    opacity 0.45s var(--ease-editorial) 0.55s,
+    transform 0.45s var(--ease-editorial) 0.55s;
+}
+.reveal.is-visible .aqi-marker {
+  opacity: 1;
+  transform: translateX(-50%) scaleY(1);
+}
+
+/* Nav link animated underline */
+.nav-link {
+  position: relative;
+  padding-bottom: 4px;
+  transition: color 0.25s ease;
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s var(--ease-editorial);
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Calm ambient weather icon motion */
+@keyframes sunSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.2px); }
+}
+@keyframes gentleDrift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(2px); }
+}
+@keyframes rainDrop {
+  0% { opacity: 0; transform: translate(0, -2px); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-1.5px, 3px); }
+}
+@keyframes snowDot {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(2px); }
+}
+@keyframes lightningPulse {
+  0%, 82%, 100% { opacity: 1; }
+  86% { opacity: 0.35; }
+  90% { opacity: 1; }
+  93% { opacity: 0.5; }
+}
+
+.wi-sun { transform-origin: 24px 24px; animation: sunSpin 26s linear infinite; }
+.wi-moon { animation: gentleFloat 5s ease-in-out infinite; }
+.wi-cloud { animation: gentleFloat 5.5s ease-in-out infinite; }
+.wi-fog { animation: gentleDrift 5s ease-in-out infinite; }
+.wi-rain-drop { animation: rainDrop 1.4s ease-in-out infinite; }
+.wi-rain-drop:nth-of-type(2) { animation-delay: 0.35s; }
+.wi-rain-drop:nth-of-type(3) { animation-delay: 0.7s; }
+.wi-snow-dot { animation: snowDot 2.4s ease-in-out infinite; }
+.wi-snow-dot:nth-of-type(2) { animation-delay: 0.5s; }
+.wi-snow-dot:nth-of-type(3) { animation-delay: 1s; }
+.wi-bolt { animation: lightningPulse 3.6s ease-in-out infinite; }
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise, .rise-item, .dropdown-enter, .animate-pulse,
+  .wi-sun, .wi-moon, .wi-cloud, .wi-fog,
+  .wi-rain-drop, .wi-snow-dot, .wi-bolt {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .reveal .reveal-heading,
+  .reveal .reveal-item,
+  .reveal .aqi-track,
+  .reveal .aqi-marker {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .nav-link::after { transition: none !important; }
+}
